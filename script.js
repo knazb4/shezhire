@@ -408,6 +408,30 @@ function runSearch() {
 
 ACTIONS.search = runSearch;
 
+// ===== Бонус: самая длинная ветка =====
+function depthOf(id) {
+  let best = 0;
+
+  for (const child of childrenOf(id)) {
+    best = Math.max(best, depthOf(child.id)); // самая глубокая ветка
+  }
+
+  return best + 1; // сам человек и самая длинная ветка под ним
+}
+
+function showDeepest() {
+  const person = findPerson(state.selectedId);
+  const n = depthOf(person.id);
+
+  showResult(`${person.name}: колен в самой длинной ветке — ${n}`);
+
+  addRow(['ветка', person.name, n, '—']);
+
+  console.log(`depthOf(${person.id}) = ${n}`);
+}
+
+ACTIONS.deepest = showDeepest;
+
 // ===== Запуск =====
 statsEl.textContent = `Людей: ${PEOPLE.length}`;
 fillSelect();
