@@ -1,0 +1,155 @@
+console.log('script.js подключен');
+
+// ===== Данные: род Байтөре — готовы =====
+// parentId — id родителя; у родоначальника parentId: null
+const PEOPLE = [
+  { id: 1, name: 'Байтөре', born: 1872, parentId: null },
+  { id: 2, name: 'Жанұзақ', born: 1898, parentId: 1 },
+  { id: 3, name: 'Есенгелді', born: 1901, parentId: 1 },
+  { id: 4, name: 'Тілеубай', born: 1925, parentId: 2 },
+  { id: 5, name: 'Мұқан', born: 1928, parentId: 2 },
+  { id: 6, name: 'Қали', born: 1930, parentId: 3 },
+  { id: 7, name: 'Сейіт', born: 1950, parentId: 4 },
+  { id: 8, name: 'Бибігүл', born: 1953, parentId: 4 },
+  { id: 9, name: 'Ербол', born: 1955, parentId: 6 },
+  { id: 10, name: 'Асқар', born: 1976, parentId: 7 },
+  { id: 11, name: 'Гүлмира', born: 1979, parentId: 7 },
+  { id: 12, name: 'Дәурен', born: 1981, parentId: 9 },
+  { id: 13, name: 'Арман', born: 2001, parentId: 10 },
+  { id: 14, name: 'Айдана', born: 2004, parentId: 10 },
+  { id: 15, name: 'Ерлан', born: 2006, parentId: 12 },
+  { id: 16, name: 'Әлия', born: 2025, parentId: 13 },
+];
+const ROOT_ID = 1; // родоначальник — Байтөре
+
+// ===== Сломанные записи — понадобятся в шаге 3 =====
+// А и Б ссылаются друг на друга, у В родителя с id 99 нет
+const BROKEN = [
+  { id: 90, name: 'Запись А', born: 1900, parentId: 91 },
+  { id: 91, name: 'Запись Б', born: 1901, parentId: 90 },
+  { id: 92, name: 'Запись В', born: 1902, parentId: 99 },
+];
+
+// ===== Помощники: найти человека и его детей — готово =====
+function findPerson(id) {
+  return PEOPLE.find((p) => p.id === id);
+}
+
+function childrenOf(id) {
+  return PEOPLE.filter((p) => p.parentId === id);
+}
+
+// ===== Состояние =====
+const state = { selectedId: 16 }; // выбрана Әлия
+
+// ===== Элементы =====
+const statsEl = document.querySelector('#stats');
+const selectEl = document.querySelector('#person');
+const cardEl = document.querySelector('#card');
+const resultEl = document.querySelector('#result');
+const pathEl = document.querySelector('#path');
+const treeEl = document.querySelector('#tree');
+const searchEl = document.querySelector('#search');
+const logBody = document.querySelector('#log');
+const toast = document.querySelector('#toast');
+
+// ===== Действия кнопок: заполним по шагам =====
+const ACTION_NAMES = {
+  generation: 'Колено',
+  ancestors: 'Цепочка предков',
+  descendants: 'Потомки',
+  check: 'Проверить данные',
+  compare: 'Рекурсия и цикл',
+  deepest: 'Самая длинная ветка',
+  search: 'Найти',
+};
+const ACTIONS = {};
+
+// ===== Вывод: карточка, результат, журнал, сообщение — готово =====
+function fillSelect() {
+  PEOPLE.forEach((p) => {
+    const option = document.createElement('option');
+    option.value = p.id;
+    option.textContent = `${p.name} (${p.born})`;
+    selectEl.append(option);
+  });
+  selectEl.value = state.selectedId;
+}
+
+function showCard() {
+  const p = findPerson(state.selectedId);
+  cardEl.textContent = `${p.name}, ${p.born} год`;
+}
+
+function showResult(text) {
+  resultEl.textContent = text;
+}
+
+function addRow(cells) {
+  const tr = document.createElement('tr');
+  cells.forEach((text) => {
+    const td = document.createElement('td');
+    td.textContent = text;
+    tr.append(td);
+  });
+  logBody.append(tr);
+}
+
+function markSelected() {
+  for (const li of treeEl.querySelectorAll('li[data-id]')) {
+    const id = Number(li.dataset.id);
+    li.classList.toggle('is-selected', id === state.selectedId);
+  }
+}
+
+let toastTimer = 0;
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('is-visible');
+  console.log('Сообщение:', text);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 2500);
+}
+
+// ===== Выбор человека: список и клик по древу — готово =====
+function select(id) {
+  state.selectedId = id;
+  selectEl.value = id;
+  pathEl.textContent = '';
+  showCard();
+  markSelected();
+}
+
+selectEl.addEventListener('change', () => {
+  select(Number(selectEl.value));
+});
+
+treeEl.addEventListener('click', (event) => {
+  const li = event.target.closest('li[data-id]');
+  if (li !== null) {
+    select(Number(li.dataset.id));
+  }
+});
+
+// ===== Кнопки: действие — в data-action =====
+document.querySelector('#app').addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-action]');
+  if (btn === null) {
+    return;
+  }
+  const action = btn.dataset.action;
+  const handler = ACTIONS[action];
+  if (handler === undefined) {
+    showToast(`«${ACTION_NAMES[action]}» пока не написано`);
+    return;
+  }
+  handler();
+});
+
+// ===== Запуск =====
+statsEl.textContent = `Людей: ${PEOPLE.length}`;
+fillSelect();
+showCard();

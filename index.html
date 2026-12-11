@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шежіре — семейное древо</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- 1. Шапка -->
+  <header class="header">
+    <img class="logo" src="images/logo.svg" alt="" width="48" height="48">
+    <div class="brand-box">
+      <h1 class="brand">Шежіре</h1>
+      <p class="tagline">Семейное древо рода Байтөре: 7 поколений</p>
+    </div>
+    <p class="stats" id="stats">Людей: 0</p>
+  </header>
+
+  <main class="layout" id="app">
+    <!-- 2. Пульт: выбор человека и действия -->
+    <section class="panel" aria-labelledby="person-title">
+      <h2 class="panel-title" id="person-title">Человек</h2>
+      <label class="field">
+        Выберите
+        <select id="person"></select>
+      </label>
+      <p class="card" id="card">—</p>
+
+      <h2 class="panel-title">Рекурсия</h2>
+      <div class="actions">
+        <button class="btn" data-action="generation">Колено</button>
+        <button class="btn" data-action="ancestors">
+          Цепочка предков</button>
+        <button class="btn" data-action="descendants">Потомки</button>
+        <button class="btn-light" data-action="check">
+          Проверить данные</button>
+        <button class="btn-light" data-action="compare">
+          Рекурсия и цикл</button>
+        <button class="btn-light" data-action="deepest">
+          Самая длинная ветка</button>
+      </div>
+
+      <h2 class="panel-title">Поиск</h2>
+      <div class="search">
+        <input id="search" type="text" placeholder="Например: ар">
+        <button class="btn-light" data-action="search">Найти</button>
+      </div>
+    </section>
+
+    <!-- 3. Древо и результаты -->
+    <section class="board" aria-labelledby="tree-title">
+      <p class="result" id="result">Выберите человека и действие</p>
+      <p class="path" id="path"></p>
+
+      <h2 class="section-title" id="tree-title">Древо</h2>
+      <div class="tree" id="tree">
+        <p class="empty">Древо появится в шаге 5</p>
+      </div>
+
+      <h2 class="section-title">Журнал</h2>
+      <div class="table-box">
+        <table class="log">
+          <thead>
+            <tr><th>Что</th><th>Кто</th><th>Ответ</th><th>Вызовов</th></tr>
+          </thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. Подвал -->
+  <footer class="footer">
+    <p class="copy">Шежіре · учебный проект · рекурсия</p>
+  </footer>
+
+  <!-- 5. Сообщение -->
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>
