@@ -305,6 +305,68 @@ function renderTree() {
   console.log(`Древо нарисовано: ${PEOPLE.length} человек`);
 }
 
+// ===== Рекурсия и цикл: одно и то же колено =====
+let calls = 0;
+
+function generationCounted(id) {
+  calls = calls + 1;
+
+  const person = findPerson(id);
+
+  if (person.parentId === null) {
+    return 1;
+  }
+
+  return 1 + generationCounted(person.parentId);
+}
+
+function generationLoop(id) {
+  let person = findPerson(id);
+  let n = 1;
+
+  while (person.parentId !== null) {
+    person = findPerson(person.parentId);
+    n = n + 1;
+  }
+
+  return n;
+}
+
+function compareWays() {
+  calls = 0;
+
+  const person = findPerson(state.selectedId);
+
+  const recursiveResult = generationCounted(person.id);
+  const recursiveCalls = calls;
+
+  const loopResult = generationLoop(person.id);
+
+  addRow([
+    'рекурсия',
+    person.name,
+    recursiveResult,
+    `${recursiveCalls} вызовов`
+  ]);
+
+  addRow([
+    'цикл',
+    person.name,
+    loopResult,
+    '1 вызов'
+  ]);
+
+  showResult(
+    `${person.name}: рекурсия ${recursiveResult}, цикл ${loopResult}`
+  );
+
+  console.log(
+    `рекурсия: ${recursiveResult}, вызовов ${recursiveCalls}; цикл: ${loopResult}`
+  );
+}
+
+ACTIONS.compare = compareWays;
+
 // ===== Запуск =====
 statsEl.textContent = `Людей: ${PEOPLE.length}`;
 fillSelect();
