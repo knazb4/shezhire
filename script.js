@@ -171,6 +171,36 @@ function showGeneration() {
 }
 ACTIONS.generation = showGeneration;
 
+// ===== Цепочка предков: от родоначальника до человека =====
+function ancestors(id) {
+  const person = findPerson(id);
+
+  if (person.parentId === null) {
+    return [person.name];
+  }
+
+  const chain = ancestors(person.parentId);
+
+  chain.push(person.name);
+
+  return chain;
+}
+
+function showAncestors() {
+  const person = findPerson(state.selectedId);
+  const chain = ancestors(person.id);
+
+  pathEl.textContent = chain.join(' → ');
+
+  showResult(`${person.name}: предков ${chain.length - 1}`);
+
+  addRow(['предки', person.name, chain.length - 1, '—']);
+
+  console.log(chain.join(' → '));
+}
+
+ACTIONS.ancestors = showAncestors;
+
 // ===== Запуск =====
 statsEl.textContent = `Людей: ${PEOPLE.length}`;
 fillSelect();
