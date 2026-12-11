@@ -367,6 +367,47 @@ function compareWays() {
 
 ACTIONS.compare = compareWays;
 
+// ===== Общая практика: поиск по всему древу =====
+function searchBranch(id, text, found) {
+  const person = findPerson(id);
+
+  if (person.name.toLowerCase().includes(text)) {
+    found.push(person);
+  }
+
+  for (const child of childrenOf(id)) {
+    searchBranch(child.id, text, found);
+  }
+
+  return found;
+}
+
+function runSearch() {
+  const text = searchEl.value.trim().toLowerCase();
+
+  if (text === '') {
+    showToast('Введите часть имени');
+    return;
+  }
+
+  const found = searchBranch(ROOT_ID, text, []);
+
+  for (const li of treeEl.querySelectorAll('li[data-id]')) {
+    const id = Number(li.dataset.id);
+    const isFound = found.some((person) => person.id === id);
+
+    li.classList.toggle('is-found', isFound);
+  }
+
+  showResult(`«${text}»: найдено ${found.length}`);
+
+  for (const person of found) {
+    console.log(ancestors(person.id).join(' → '));
+  }
+}
+
+ACTIONS.search = runSearch;
+
 // ===== Запуск =====
 statsEl.textContent = `Людей: ${PEOPLE.length}`;
 fillSelect();
