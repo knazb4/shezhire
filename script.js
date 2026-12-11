@@ -149,6 +149,28 @@ document.querySelector('#app').addEventListener('click', (event) => {
   handler();
 });
 
+// ===== Колено: сколько поколений до родоначальника =====
+function generation(id) {
+  const person = findPerson(id);
+
+  if (person.parentId === null) {
+    return 1;
+  }
+
+  return 1 + generation(person.parentId);
+}
+
+function showGeneration() {
+  const person = findPerson(state.selectedId);
+  const n = generation(person.id);
+
+  showResult(`${person.name}: колено ${n}`);
+  addRow(['колено', person.name, n, '—']);
+
+  console.log(`generation(${person.id}) = ${n}`);
+}
+ACTIONS.generation = showGeneration;
+
 // ===== Запуск =====
 statsEl.textContent = `Людей: ${PEOPLE.length}`;
 fillSelect();
