@@ -242,6 +242,30 @@ function checkData() {
 }
 ACTIONS.check = checkData;
 
+// ===== Потомки: дети, их дети и так далее =====
+function countDescendants(id) {
+  let total = 0;
+
+  for (const child of childrenOf(id)) {
+    total = total + 1 + countDescendants(child.id);
+  }
+
+  return total;
+}
+
+function showDescendants() {
+  const person = findPerson(state.selectedId);
+  const n = countDescendants(person.id);
+
+  showResult(`${person.name}: потомков ${n}`);
+
+  addRow(['потомки', person.name, n, '—']);
+
+  console.log(`countDescendants(${person.id}) = ${n}`);
+}
+
+ACTIONS.descendants = showDescendants;
+
 // ===== Запуск =====
 statsEl.textContent = `Людей: ${PEOPLE.length}`;
 fillSelect();
