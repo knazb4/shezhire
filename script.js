@@ -201,6 +201,47 @@ function showAncestors() {
 
 ACTIONS.ancestors = showAncestors;
 
+// ===== Предохранитель: проверка данных =====
+const MAX_DEPTH = 20;
+
+function checkChain(list, id, depth) {
+  if (depth > MAX_DEPTH) {
+    return 'цикл';
+  }
+
+  const person = list.find((p) => p.id === id);
+
+  if (person === undefined) {
+    return 'нет родителя';
+  }
+
+  if (person.parentId === null) {
+    return 'ок';
+  }
+
+  return checkChain(list, person.parentId, depth + 1);
+}
+
+function checkData() {
+  const all = [...PEOPLE, ...BROKEN];
+  let bad = 0;
+
+  for (const person of all) {
+    const result = checkChain(all, person.id, 1);
+
+    if (result !== 'ок') {
+      bad++;
+
+      addRow(['проверка', person.name, result, '—']);
+
+      console.log(`${person.name}: ${result}`);
+    }
+  }
+
+  showResult(`Проверено записей: ${all.length}, с ошибкой: ${bad}`);
+}
+ACTIONS.check = checkData;
+
 // ===== Запуск =====
 statsEl.textContent = `Людей: ${PEOPLE.length}`;
 fillSelect();
