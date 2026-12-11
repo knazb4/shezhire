@@ -266,7 +266,47 @@ function showDescendants() {
 
 ACTIONS.descendants = showDescendants;
 
+// ===== Древо: каждая ветка рисует свои ветки =====
+function renderBranch(id) {
+  const person = findPerson(id);
+  const li = document.createElement('li');
+  li.dataset.id = person.id;
+
+  const span = document.createElement('span');
+  span.className = 'name';
+  span.textContent = `${person.name} (${person.born})`;
+  li.append(span);
+
+  const kids = childrenOf(id);
+
+  if (kids.length > 0) {
+    const ul = document.createElement('ul');
+
+    for (const child of kids) {
+      ul.append(renderBranch(child.id));
+    }
+
+    li.append(ul);
+  }
+
+  return li;
+}
+
+function renderTree() {
+  treeEl.innerHTML = '';
+
+  const ul = document.createElement('ul');
+  ul.append(renderBranch(ROOT_ID));
+
+  treeEl.append(ul);
+
+  markSelected();
+
+  console.log(`Древо нарисовано: ${PEOPLE.length} человек`);
+}
+
 // ===== Запуск =====
 statsEl.textContent = `Людей: ${PEOPLE.length}`;
 fillSelect();
 showCard();
+renderTree();
